@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Cliente web del fixture de Universidad de Chile",
+  "description": "Cliente web del fixture de uno o más equipos",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

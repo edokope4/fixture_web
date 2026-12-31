@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { loadHome } from "./api.js";
+import { activeTeam, followTeam, followedTeams, loadHome, setActiveTeam, unfollowTeam } from "./api.js";
+import { clubSide } from "./teams.js";
 import { previousResults, upcomingMatches } from "./grouping.js";
 import {
   CompetitionsView,
@@ -28,12 +29,14 @@ export default function App() {
   const [section, setSection] = useState("inicio");
   const [selectedChampionship, setSelectedChampionship] = useState(null);
   const [selectedTable, setSelectedTable] = useState(null);
+  const [team, setTeam] = useState(activeTeam());
 
-  async function refresh() {
+  async function refresh(nextTeam = team) {
     setLoading(true);
     try {
-      const nextData = await loadHome();
+      const nextData = await loadHome(nextTeam);
       setData(nextData);
+      setTeam(nextTeam);
       setError(null);
     } catch (err) {
       setError(err.message || "No se pudo cargar el fixture.");
@@ -49,19 +52,39 @@ export default function App() {
   const championships = data?.championships || [];
   const results = useMemo(() => previousResults(championships), [championships]);
   const upcoming = useMemo(() => upcomingMatches(championships, data?.upcoming), [championships, data?.upcoming]);
-  const clubLogo = clubLogoUrl(data?.next, results);
+  const club = (data?.teams || []).find((item) => item.external_key === team);
+  const clubLogo = club?.logo_url || clubLogoUrl(data?.next, results);
+  const followed = followedTeams();
 
   return (
     <>
       <header className="app-bar">
         <div className="app-bar__brand">
-          <Avatar logoUrl={clubLogo} mark="U" className="avatar avatar--lg" />
+          <Avatar logoUrl={clubLogo} mark={(club?.short_name || club?.name || "EQ").slice(0, 2).toUpperCase()} className="avatar avatar--lg" />
           <div>
-            <h1>Universidad de Chile</h1>
+            <h1>{club?.name || team}</h1>
             <p>{data?.season?.name || (loading ? "Cargando temporada…" : "Temporada")}</p>
+            <TeamPicker
+              teams={data?.teams || []}
+              followed={followed}
+              active={team}
+              onActivate={(key) => {
+                setActiveTeam(key);
+                refresh(key);
+              }}
+              onFollow={(key) => {
+                followTeam(key);
+                setActiveTeam(key);
+                refresh(key);
+              }}
+              onUnfollow={(key) => {
+                unfollowTeam(key);
+                refresh(activeTeam());
+              }}
+            />
           </div>
         </div>
-        <button className="filled-button" type="button" onClick={refresh} disabled={loading}>
+        <button className="filled-button" type="button" onClick={() => refresh()} disabled={loading}>
           Actualizar
         </button>
       </header>
@@ -167,7 +190,49 @@ function SectionBody({
 
 function clubLogoUrl(nextPayload, results) {
   const match = nextPayload?.match || results[0];
-  if (!match) return null;
-  const side = match.home_away === "visita" ? match.away_team : match.home_team;
-  return side?.logo_url || null;
+  return clubSide(match)?.logo_url || null;
+}
+
+function TeamPicker({ teams, followed, active, onActivate, onFollow, onUnfollow }) {
+  const followedSet = new Set(followed);
+  return (
+    <div className="team-picker">
+      {followed.map((key) => {
+        const item = teams.find((team) => team.external_key === key);
+        return (
+          <button
+            key={key}
+            className={`filter-chip${active === key ? " is-selected" : ""}`}
+            type="button"
+            onClick={() => onActivate(key)}
+          >
+            {item?.short_name || item?.name || key}
+          </button>
+        );
+      })}
+      <select
+        className="team-select"
+        defaultValue=""
+        onChange={(event) => {
+          const key = event.target.value;
+          if (key) onFollow(key);
+          event.target.value = "";
+        }}
+      >
+        <option value="">Seguir otro equipo</option>
+        {teams
+          .filter((item) => !followedSet.has(item.external_key))
+          .map((item) => (
+            <option key={item.external_key} value={item.external_key}>
+              {item.name}
+            </option>
+          ))}
+      </select>
+      {followed.length > 1 ? (
+        <button className="filter-chip" type="button" onClick={() => onUnfollow(active)}>
+          Dejar de seguir
+        </button>
+      ) : null}
+    </div>
+  );
 }

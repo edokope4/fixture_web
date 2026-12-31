@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { formatKickoff, formatTime, scoreText, teamLine } from "../src/formatters.js";
+import { formatKickoff, formatTime, matchLine, scoreText, teamLine } from "../src/formatters.js";
 
 test("kickoff null is unconfirmed", () => {
   assert.equal(formatKickoff(null), "Por confirmar");
@@ -22,4 +22,14 @@ test("team line respects home away", () => {
 test("score text", () => {
   assert.equal(scoreText(2, 1), "2 - 1");
   assert.equal(scoreText(null, 1), null);
+});
+
+test("match line uses home and away", () => {
+  assert.equal(
+    matchLine({
+      home_team: { name: "Coquimbo Unido" },
+      away_team: { name: "Universidad de Chile" },
+    }),
+    "Coquimbo Unido vs Universidad de Chile"
+  );
 });

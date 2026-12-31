@@ -96,9 +96,20 @@ export function scoreText(scoreFor, scoreAgainst) {
   return `${scoreFor} - ${scoreAgainst}`;
 }
 
+export function matchScoreText(match) {
+  return scoreText(match?.home_score, match?.away_score) || scoreText(match?.score_for, match?.score_against);
+}
+
 export function teamLine(homeAway, opponent, club = "U. de Chile") {
   if (homeAway === "visita") return `${opponent} vs ${club}`;
   return `${club} vs ${opponent}`;
+}
+
+export function matchLine(match) {
+  const home = match?.home_team?.name || match?.home_team_key || "";
+  const away = match?.away_team?.name || match?.away_team_key || "";
+  if (home && away) return `${home} vs ${away}`;
+  return teamLine(match?.home_away, match?.opponent || "");
 }
 
 export function opponentMark(opponent) {

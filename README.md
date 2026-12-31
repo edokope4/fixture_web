@@ -1,6 +1,6 @@
-# Fixture Universidad de Chile — cliente web
+# Fixture — cliente web
 
-Aplicación web en React para consultar el fixture de Universidad de Chile.
+Aplicación web en React para consultar el fixture de uno o más equipos. El equipo activo se elige en la página.
 
 Lee la API pública `https://fixture.kope.cl`. Las escrituras las hace el agente del backend; este cliente solo consulta.
 

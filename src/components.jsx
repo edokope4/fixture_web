@@ -10,9 +10,9 @@ import {
   kindLabel,
   matchStatusLabel,
   outcomeLabel,
-  scoreText,
+  matchLine,
+  matchScoreText,
   statusChipClass,
-  teamLine,
 } from "./formatters.js";
 import { competitionProgress, groupMatches } from "./grouping.js";
 import { teamSide } from "./teams.js";
@@ -44,7 +44,7 @@ export function UpcomingCard({ match }) {
   const home = teamSide(match, "home");
   const away = teamSide(match, "away");
   const description = [match.championship, match.phase, match.notes].filter(Boolean).join(" · ");
-  const score = scoreText(match.score_for, match.score_against);
+  const score = matchScoreText(match);
   const kickoff = [formatKickoff(match.kickoff_at), score].filter(Boolean).join(" · ");
   return (
     <article className="upcoming-card">
@@ -73,7 +73,7 @@ export function UpcomingCard({ match }) {
 export function MatchCard({ match }) {
   const home = teamSide(match, "home");
   const away = teamSide(match, "away");
-  const score = scoreText(match.score_for, match.score_against);
+  const score = matchScoreText(match);
   const outcome = outcomeLabel(match.outcome);
   return (
     <article className="match-card">
@@ -87,7 +87,7 @@ export function MatchCard({ match }) {
       </div>
       <div>
         <div className="match-card__title">
-          <strong>{teamLine(match.home_away, match.opponent || "")}</strong>
+          <strong>{matchLine(match)}</strong>
           {score ? <span className="score">{score}</span> : null}
         </div>
         <div className="match-card__meta">
@@ -224,7 +224,7 @@ export function CompetitionsView({ championships, stats }) {
         )}
         {nextMatch ? (
           <p className="champ-card__meta">
-            Próximo: {teamLine(nextMatch.home_away, nextMatch.opponent || "")} · {formatKickoff(nextMatch.kickoff_at)}
+            Próximo: {matchLine(nextMatch)} · {formatKickoff(nextMatch.kickoff_at)}
           </p>
         ) : (
           <p className="champ-card__meta">Sin próximo partido publicado.</p>

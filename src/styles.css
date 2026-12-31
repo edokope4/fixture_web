@@ -73,6 +73,22 @@ body,
   font-size: 14px;
 }
 
+.team-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  align-items: center;
+}
+
+.team-select {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: #ffffff;
+  color: #001b3f;
+}
+
 .shell {
   display: flex;
   flex: 1;
