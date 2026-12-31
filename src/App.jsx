@@ -8,6 +8,7 @@ import {
   Hint,
   MatchCard,
   NextMatch,
+  SquadView,
   TablesView,
   UpcomingCard,
 } from "./components.jsx";
@@ -20,6 +21,7 @@ const SECTIONS = [
   { id: "resultados", label: "Resultados anteriores" },
   { id: "competencias", label: "Estado de competencias" },
   { id: "tablas", label: "Tablas y avance" },
+  { id: "plantel", label: "Plantel" },
 ];
 
 export default function App() {
@@ -177,6 +179,14 @@ function SectionBody({
       <section className="section">
         <h2>Tablas de posiciones o avance</h2>
         <TablesView championships={data.championships || []} selectedTable={selectedTable} onSelect={onSelectTable} />
+      </section>
+    );
+  }
+  if (section === "plantel") {
+    return (
+      <section className="section">
+        <h2>Plantel</h2>
+        <SquadView squad={data.squad} seasonName={data.season?.name} />
       </section>
     );
   }

@@ -12,6 +12,8 @@
 |---|--------|------|------------------------------|
 | 1 | Cliente web para consultar el fixture de Universidad de Chile | Nueva funcionalidad | No |
 | 2 | Seguir más de un equipo y ver el fixture desde el equipo activo | Nueva funcionalidad | No |
+| 3 | Tabla de posiciones del torneo nacional | Nueva funcionalidad | No |
+| 4 | Plantel de la temporada | Nueva funcionalidad | No |
 
 ---
 
@@ -36,6 +38,30 @@
 **Qué cambia:** En la página se pueden seguir varios equipos y elegir cuál está activo. El inicio, el fixture, los resultados y los números se piden desde la perspectiva de ese equipo.
 
 **Efecto para la operación:** Quien use el cliente web puede pasar de Universidad de Chile a otro club publicado, sin cambiar de página.
+
+---
+
+## 3. Tabla de posiciones del torneo nacional
+
+**Tipo:** Nueva funcionalidad · **Fecha:** 30/12/2026
+
+**Situación anterior:** En Tablas y avance, la liga avisaba que la tabla todavía no estaba en la API.
+
+**Qué cambia:** Si la tabla ya está publicada, el cliente web muestra posición, equipo, partidos, goles y puntos.
+
+**Efecto para la operación:** Quien abra Tablas y avance puede ver la tabla de la liga cuando Hark ya la cargó.
+
+---
+
+## 4. Plantel de la temporada
+
+**Tipo:** Nueva funcionalidad · **Fecha:** 30/12/2026
+
+**Situación anterior:** El cliente web mostraba partidos, tablas y números, pero no la nómina de jugadores.
+
+**Qué cambia:** En Plantel se ven los jugadores de la temporada del equipo activo: dorsal, nombre, edad, país y estado, cuando Hark ya publicó esa nómina.
+
+**Efecto para la operación:** Quien abra el cliente web puede consultar el plantel del año en curso.
 
 ---
 

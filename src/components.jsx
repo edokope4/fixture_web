@@ -12,6 +12,8 @@ import {
   outcomeLabel,
   matchLine,
   matchScoreText,
+  squadPositionLabel,
+  squadStatusLabel,
   statusChipClass,
 } from "./formatters.js";
 import { competitionProgress, groupMatches } from "./grouping.js";
@@ -253,8 +255,11 @@ export function TablesView({ championships, selectedTable, onSelect }) {
   const selected = championships.find((item) => item.external_key === selectedTable) || championships[0];
   const isLeague = selected.kind === "liga";
   const title = isLeague ? "Tabla de posiciones" : "Avance del torneo";
+  const rows = selected.standings || [];
   const notice = isLeague
-    ? "La tabla de posiciones todavía no está disponible en la API."
+    ? rows.length
+      ? null
+      : "Todavía no hay tabla de posiciones publicada."
     : "El avance oficial del torneo todavía no está disponible en la API.";
   const progress = competitionProgress(selected);
   return (
@@ -272,14 +277,14 @@ export function TablesView({ championships, selectedTable, onSelect }) {
       <article className="champ-card">
         <h3>{selected.name || "Campeonato"}</h3>
         <p className="champ-card__meta">{[kindLabel(selected.kind), championshipStatusLabel(selected.status), title].join(" · ")}</p>
-        <p className="notice">{notice}</p>
-        {isLeague ? <EmptyStandings /> : <CupProgress progress={progress} />}
+        {notice ? <p className="notice">{notice}</p> : null}
+        {isLeague ? <StandingsTable rows={rows} /> : <CupProgress progress={progress} />}
       </article>
     </>
   );
 }
 
-function EmptyStandings() {
+function StandingsTable({ rows }) {
   return (
     <table className="standings">
       <thead>
@@ -297,11 +302,83 @@ function EmptyStandings() {
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <td colSpan="10">Sin datos de tabla todavía.</td>
-        </tr>
+        {rows.length ? (
+          rows.map((row) => (
+            <tr key={row.team_key || row.position}>
+              <td>{row.position}</td>
+              <td>
+                {row.team?.name || row.team_key}
+                {row.notes ? <div className="champ-card__meta">{row.notes}</div> : null}
+              </td>
+              <td>{row.played}</td>
+              <td>{row.won}</td>
+              <td>{row.drawn}</td>
+              <td>{row.lost}</td>
+              <td>{row.goals_for}</td>
+              <td>{row.goals_against}</td>
+              <td>{row.goal_diff}</td>
+              <td>{row.points}</td>
+            </tr>
+          ))
+        ) : (
+          <tr>
+            <td colSpan="10">Sin datos de tabla todavía.</td>
+          </tr>
+        )}
       </tbody>
     </table>
+  );
+}
+
+export function SquadView({ squad, seasonName }) {
+  const players = squad?.players || [];
+  if (!players.length) {
+    return <Hint>Todavía no hay plantel publicado para esta temporada.</Hint>;
+  }
+  const groups = [];
+  players.forEach((player) => {
+    const last = groups[groups.length - 1];
+    if (!last || last.position !== player.position) {
+      groups.push({ position: player.position, players: [player] });
+    } else {
+      last.players.push(player);
+    }
+  });
+  return (
+    <>
+      <p className="champ-card__meta">{seasonName || "Temporada"}</p>
+      {groups.map((group) => (
+        <article className="champ-card" key={group.position}>
+          <h3>{squadPositionLabel(group.position)}</h3>
+          <table className="standings squad">
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Jugador</th>
+                <th>Edad</th>
+                <th>País</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {group.players.map((player) => (
+                <tr key={player.player_key}>
+                  <td>{player.shirt_number ?? "—"}</td>
+                  <td>
+                    {player.name}
+                    {player.is_captain ? " (C)" : ""}
+                    {player.notes ? <div className="champ-card__meta">{player.notes}</div> : null}
+                  </td>
+                  <td>{player.age ?? "—"}</td>
+                  <td>{player.nationality || "—"}</td>
+                  <td>{squadStatusLabel(player.status)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </article>
+      ))}
+    </>
   );
 }
 

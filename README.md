@@ -15,7 +15,8 @@ La página se divide en secciones, igual que el cliente de Windows:
 - **Fixture**: la temporada, filtrable por campeonato y agrupada por fase; cada partido usa la misma tarjeta de próximos partidos
 - **Resultados anteriores**: los partidos ya jugados
 - **Estado de competencias**: situación de cada campeonato, partidos publicados y fases
-- **Tablas y avance**: tabla de posiciones en las ligas y avance por fases en las copas. La API todavía no publica esos datos; la sección lo indica y, en las copas, muestra el avance que se puede calcular con los partidos publicados.
+- **Tablas y avance**: tabla de posiciones en las ligas, cuando ya está publicada, y avance por fases en las copas.
+- **Plantel**: jugadores de la temporada, con dorsal, puesto, edad y estado, cuando Hark ya lo publicó.
 
 Si un partido todavía no tiene hora, se muestra **Por confirmar**.
 

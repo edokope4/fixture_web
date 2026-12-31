@@ -91,5 +91,6 @@ export async function loadHome(team = activeTeam()) {
     stats,
     teams,
     team,
+    squad: snapshot?.squad || { players: [] },
   };
 }

@@ -121,6 +121,32 @@ export function opponentMark(opponent) {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+export function squadPositionLabel(position) {
+  return (
+    {
+      arquero: "Arquero",
+      defensa: "Defensa",
+      lateral: "Lateral",
+      mediocampista: "Mediocampista",
+      volante: "Volante",
+      delantero: "Delantero",
+      otro: "Otro",
+    }[position] || position || ""
+  );
+}
+
+export function squadStatusLabel(status) {
+  return (
+    {
+      activo: "Activo",
+      lesionado: "Lesionado",
+      suspendido: "Suspendido",
+      prestado: "Prestado",
+      baja: "Baja",
+    }[status] || status || ""
+  );
+}
+
 export function statusChipClass(status) {
   if (status === "en_juego") return "chip chip--live";
   if (status === "jugado") return "chip chip--played";
